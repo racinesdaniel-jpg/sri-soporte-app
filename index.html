@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SONDA | SRI soporte 24x7</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand-card">
+          <img src="./sonda-logo.jpg" alt="SONDA make it easy" />
+        </div>
+        <nav class="nav">
+          <button class="nav-item active" data-view="cliente">Cliente SRI</button>
+          <button class="nav-item" data-view="gestor">Gestor SONDA</button>
+          <button class="nav-item" data-view="admin">Usuarios</button>
+        </nav>
+        <div class="side-status">
+          <span class="pulse"></span>
+          Servicio 24x7 activo
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Contrato NAC-JADNCGC24-00000007</p>
+            <h1>Gestión ejecutiva de casos SRI</h1>
+          </div>
+          <div class="top-actions">
+            <span id="nowBadge"></span>
+          </div>
+        </header>
+
+        <section id="cliente" class="view active">
+          <div class="client-tabs">
+            <button class="client-tab active" data-client-tab="nuevo">Nuevo caso</button>
+            <button class="client-tab" data-client-tab="misCasos">Mis casos</button>
+            <button class="client-tab" data-client-tab="resumen">Resumen</button>
+            <button class="client-tab" data-client-tab="slaCliente">SLA</button>
+            <button class="client-tab" data-client-tab="contactos">Contactos</button>
+          </div>
+
+          <div id="nuevo" class="client-panel active">
+            <div class="workspace-grid">
+              <form id="caseForm" class="panel form-panel">
+                <div class="section-title">
+                  <span>01</span>
+                  <div>
+                    <h2>Datos del reporte</h2>
+                    <p>La fecha y hora se registran automáticamente al crear el caso.</p>
+                  </div>
+                </div>
+
+                <div class="form-grid compact">
+                  <label>
+                    Persona que reporta
+                    <select id="reporter" required></select>
+                  </label>
+                  <label>
+                    Tipo de atención
+                    <select id="requestType">
+                      <option>Incidente</option>
+                      <option>Requerimiento</option>
+                    </select>
+                  </label>
+                  <label>
+                    Localidad
+                    <select id="location">
+                      <option value="UIO">Quito - CPD principal</option>
+                      <option value="GYE">Guayaquil - CPD alterno</option>
+                    </select>
+                  </label>
+                  <label>
+                    Canal
+                    <select id="channel">
+                      <option>Correo</option>
+                      <option>Stand by</option>
+                    </select>
+                  </label>
+                </div>
+
+                <div class="section-title next">
+                  <span>02</span>
+                  <div>
+                    <h2>Tipo de caso</h2>
+                    <p>Selecciona el tratamiento contractual aplicable.</p>
+                  </div>
+                </div>
+                <div id="caseTypeOptions" class="case-type-grid"></div>
+
+                <div id="correctiveSection" class="conditional-section">
+                  <div class="section-title next">
+                    <span>03</span>
+                    <div>
+                      <h2>Clasificación del problema</h2>
+                      <p>La severidad se asigna automáticamente según el criterio seleccionado.</p>
+                    </div>
+                  </div>
+                  <div id="problemOptions" class="button-list"></div>
+                  <div class="question-row">
+                    <span>¿Es necesario cambio de parte o equipo?</span>
+                    <div class="segmented">
+                      <button type="button" class="seg-btn" data-parts="no">No</button>
+                      <button type="button" class="seg-btn active" data-parts="yes">Sí</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="rmaSection" class="conditional-section">
+                  <div class="question-row">
+                    <span>¿Existe justificación aceptada por el Administrador del Contrato?</span>
+                    <div class="segmented">
+                      <button type="button" class="seg-btn active" data-admin="no">No</button>
+                      <button type="button" class="seg-btn" data-admin="yes">Sí</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="equipmentSection" class="conditional-section">
+                  <div class="section-title next">
+                    <span>04</span>
+                    <div>
+                      <h2>Equipos afectados</h2>
+                      <p>Inventario Veritas del Anexo 10.</p>
+                    </div>
+                  </div>
+                  <div class="form-grid compact">
+                    <label>
+                      Categoría
+                      <select id="assetCategory"></select>
+                    </label>
+                    <label>
+                      Descripción del bien
+                      <select id="assetDescription"></select>
+                    </label>
+                    <label>
+                      Tipo
+                      <select id="assetType"></select>
+                    </label>
+                    <label>
+                      Serie
+                      <select id="assetSerial"></select>
+                    </label>
+                  </div>
+                  <button type="button" id="addAsset" class="secondary-btn">Agregar equipo</button>
+                  <div id="selectedAssets" class="selected-assets"></div>
+                </div>
+
+                <label class="full-label">
+                  Descripción de la solicitud
+                  <textarea id="description" rows="4" placeholder="Describe impacto, síntomas, hora aproximada de inicio, evidencias y acciones previas." required></textarea>
+                </label>
+
+                <div class="form-actions">
+                  <button id="resetForm" class="ghost-btn" type="button">Limpiar</button>
+                  <button class="primary-btn" type="submit">Crear caso</button>
+                </div>
+              </form>
+
+              <aside class="panel result-panel">
+                <div class="result-header">
+                  <span>Vista del caso</span>
+                  <strong id="autoSeverity">Sin clasificar</strong>
+                </div>
+                <div id="casePreview" class="preview-empty">
+                  Al crear el caso se mostrará el resumen, los vencimientos SLA y los entregables aplicables.
+                </div>
+              </aside>
+            </div>
+          </div>
+
+          <div id="misCasos" class="client-panel">
+            <div class="section-header">
+              <div>
+                <h2>Mis casos</h2>
+                <p>Histórico local registrado desde este navegador.</p>
+              </div>
+            </div>
+            <div id="clientCaseList" class="case-list"></div>
+          </div>
+
+          <div id="resumen" class="client-panel">
+            <div class="section-header">
+              <div>
+                <h2>Dashboard de casos</h2>
+                <p>Resumen por severidad y estado de atención.</p>
+              </div>
+            </div>
+            <div id="clientMetrics" class="metric-grid"></div>
+            <div class="panel table-panel">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Caso</th>
+                    <th>Severidad</th>
+                    <th>Tipo</th>
+                    <th>Estado</th>
+                    <th>Respuesta</th>
+                  </tr>
+                </thead>
+                <tbody id="clientSummaryRows"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="slaCliente" class="client-panel">
+            <div class="section-header">
+              <div>
+                <h2>Tabla de SLA contractuales</h2>
+                <p>Servicio 24x7x365. Información visible para cliente, sin detalle de multas.</p>
+              </div>
+            </div>
+            <div class="panel table-panel">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Severidad</th>
+                    <th>Respuesta</th>
+                    <th>Diagnóstico</th>
+                    <th>Cambio partes CPD principal</th>
+                    <th>Cambio partes CPD alterno</th>
+                  </tr>
+                </thead>
+                <tbody id="clientSlaRows"></tbody>
+              </table>
+            </div>
+            <div id="clientDeliverables" class="cards-grid"></div>
+          </div>
+
+          <div id="contactos" class="client-panel">
+            <div class="section-header">
+              <div>
+                <h2>Contactos clave</h2>
+                <p>Canales de reporte, soporte y escalamiento.</p>
+              </div>
+            </div>
+            <div class="contact-grid">
+              <article class="contact-card">
+                <h3>Canales SRI → SONDA</h3>
+                <p><strong>Horario laboral 08h00-17h00</strong><br />BOC Ecuador<br /><a href="mailto:BOCecuador@sonda.com">BOCecuador@sonda.com</a></p>
+                <p><strong>Fuera de horario / Stand by</strong><br /><a href="tel:+593998739661">+593 998 739 661</a></p>
+              </article>
+              <article class="contact-card">
+                <h3>Equipo SONDA</h3>
+                <p><strong>Business Operation Center</strong><br />BOCecuador@sonda.com</p>
+                <p><strong>Stand by operación</strong><br />+593 998 739 661</p>
+              </article>
+              <article class="contact-card">
+                <h3>Soporte Veritas</h3>
+                <p><strong>Ecuador</strong><br />1800 000 505 / 512 593 4852</p>
+                <p><strong>Global 24x7</strong><br />1 833 266 5108<br /><a href="https://www.veritas.com/support/es_ES">veritas.com/support/es_ES</a></p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section id="gestor" class="view">
+          <div class="section-header">
+            <div>
+              <h2>Centro de control SONDA</h2>
+              <p>Vista interna para seguimiento, multas, histórico y cumplimiento SLA.</p>
+            </div>
+            <button id="clearCases" class="danger-btn">Vaciar histórico</button>
+          </div>
+          <div id="managerMetrics" class="metric-grid"></div>
+          <div class="manager-layout">
+            <div id="caseList" class="case-list"></div>
+            <aside class="panel calculator">
+              <h3>Simulador de multas</h3>
+              <label>
+                Monto pendiente de ejecutar
+                <input id="penaltyBase" type="number" min="0" step="0.01" value="100000" />
+              </label>
+              <label>
+                Tipo de penalidad
+                <select id="penaltyRate">
+                  <option value="0.002">2 por mil - entrega/instalación/indisponibilidad</option>
+                  <option value="0.001">1 por mil - documentación, informes, planes y SLA</option>
+                </select>
+              </label>
+              <label>
+                Unidad
+                <select id="penaltyUnit">
+                  <option value="día(s)">Días</option>
+                  <option value="hora(s)">Horas</option>
+                </select>
+              </label>
+              <label>
+                Retraso
+                <input id="penaltyDelay" type="number" min="0" step="1" value="1" />
+              </label>
+              <div class="penalty-result">
+                <span>Valor estimado</span>
+                <strong id="penaltyResult">$0.00</strong>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section id="admin" class="view">
+          <div class="section-header">
+            <div>
+              <h2>Usuarios cliente</h2>
+              <p>Módulo interno SONDA para preparar el catálogo de reportantes.</p>
+            </div>
+          </div>
+          <div class="panel admin-panel">
+            <div class="form-grid compact">
+              <label>
+                Nombre de usuario
+                <input id="adminUserName" placeholder="Ej. SRI 4" />
+              </label>
+              <label>
+                Correo opcional
+                <input id="adminUserEmail" placeholder="usuario@sri.gob.ec" />
+              </label>
+            </div>
+            <button id="addReporterFromAdmin" class="primary-btn compact-btn" type="button">Agregar usuario</button>
+            <div id="reporterAdminList" class="user-list"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
